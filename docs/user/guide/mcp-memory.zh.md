@@ -2,7 +2,7 @@
 
 [English](mcp-memory.md) | 中文
 
-这三份**默认关闭的参考配置**通过 [`@deepseek-ai/dsh-mcp-client`](../../../packages/mcp/mcp-client/README.zh.md) 将一个记忆系统连接到 DSH。请选择其中一份，或复制相同的通用 MCP 配置项来连接其他服务器。
+这四份**默认关闭的参考配置**通过 [`@deepseek-ai/dsh-mcp-client`](../../../packages/mcp/mcp-client/README.zh.md) 将一个记忆系统连接到 DSH。请选择其中一份，或复制相同的通用 MCP 配置项来连接其他服务器。
 
 这些第三方配置仅作为互操作参考；收录不代表 DeepSeek 的认可、推荐、合作关系或持续支持承诺。
 
@@ -19,6 +19,7 @@ stdio 桥接器在启动子进程前会主动移除环境中名称通常表示�
 | [Memorix](https://github.com/AVIDS2/memorix) | `memorix@1.3.0`（`500792cad3144142293bfbb20acb4841c9f7fcfa`） | stdio | Node 22.18+，并执行 `npm install --global memorix@1.3.0` |
 | [MCP Reference Memory](https://github.com/modelcontextprotocol/servers/tree/main/src/memory) | `@modelcontextprotocol/server-memory@2026.7.4`（`6dd0a683e198783e30feabf7abaf42f925bd18b1`） | stdio | `npm install --global @modelcontextprotocol/server-memory@2026.7.4` |
 | [Engram](https://github.com/Gentleman-Programming/engram) | `v1.20.0`（`ba9e46ced152c37a7cb9e576153c41995873e2fc`） | stdio | Go 1.25.10+，并执行 `go install github.com/Gentleman-Programming/engram/cmd/engram@v1.20.0`，或安装匹配的发布版二进制文件 |
+| [Honcho](https://honcho.dev/docs/v3/documentation/introduction/overview) | `honcho-mcp@3.0.0`（托管于 `mcp.honcho.dev`） | streamable-http | 来自 [app.honcho.dev](https://app.honcho.dev) 的 `HONCHO_API_KEY` |
 
 ## 启用一个
 
@@ -28,7 +29,7 @@ stdio 桥接器在启动子进程前会主动移除环境中名称通常表示�
 dsh web --patch "$PWD/apps/cli/config/examples/mcp-memory/memorix.cordis.yml"
 ```
 
-请将文件名替换为 `mcp-reference-memory.cordis.yml` 或 `engram.cordis.yml`。该路径可以指向磁盘任意位置的一份复制文件。交付组合不包含任何记忆服务器，因此不传 `--patch` 就会让这三项全部保持关闭。
+请将文件名替换为 `mcp-reference-memory.cordis.yml`、`engram.cordis.yml` 或 `honcho.cordis.yml`。该路径可以指向磁盘任意位置的一份复制文件。交付组合不包含任何记忆服务器，因此不传 `--patch` 就会让这四份全部保持关闭。
 
 如果要跨次运行保留所选配置，请将对应文件中的单个 `insert` patch 合并到用户 patch 层：只对一个 profile 生效则写入 `$DSH_HOME/profiles/<name>/cordis.patch.yml`，对本机所有 profile 生效则写入 `$DSH_HOME/cordis.patch.yml`。不要覆盖已有文件，其中可能已经包含无关的用户 patch。
 
@@ -62,6 +63,17 @@ dsh web --patch "$PWD/apps/cli/config/examples/mcp-memory/engram.cordis.yml"
 ```
 
 Engram 负责存储和项目选择：它默认使用 `~/.engram`，从 DSH 工作目录检测 Git 项目，并接受 `ENGRAM_DATA_DIR` 或 `ENGRAM_PROJECT` 作为环境覆盖项。
+
+### Honcho
+
+```sh
+export HONCHO_API_KEY=...   # from https://app.honcho.dev
+dsh web --patch "$PWD/examples/mcp-memory/honcho.cordis.yml"
+```
+
+Honcho 是托管的记忆服务：DSH 通过 Streamable HTTP 连接 `https://mcp.honcho.dev`，workspace、peer、session、消息以及把它们推理成 representation 的逻辑都由 Honcho 负责。本地无需安装任何东西。设置 `HONCHO_WORKSPACE_ID` 可选择共享的 workspace（默认为 `dsh`），Honcho 会对该 workspace 下的 peer 和 session 进行推理；每次工具调用都会自动限定在该 workspace 内。
+
+Honcho 的推理是异步的，因此读取（`get_peer_context`、`get_session_context`、`search`、`query_conclusions`）几乎即时返回，而 `chat` 会运行实时推理并需要几秒钟。它的写入就是每轮对话中记录的消息，记忆会被所有使用同一 workspace 的 agent 共享——这正是它作为共享记忆系统而非单会话存储的原因。
 
 ## 可选的共用模型指令
 

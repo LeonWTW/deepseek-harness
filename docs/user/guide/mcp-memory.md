@@ -2,7 +2,7 @@
 
 English | [中文](mcp-memory.zh.md)
 
-These three **default-off reference configurations** connect one memory system to DSH through [`@deepseek-ai/dsh-mcp-client`](../../../packages/mcp/mcp-client/README.md). Pick one, or copy the same generic MCP row for another server.
+These four **default-off reference configurations** connect one memory system to DSH through [`@deepseek-ai/dsh-mcp-client`](../../../packages/mcp/mcp-client/README.md). Pick one, or copy the same generic MCP row for another server.
 
 These third-party configurations are provided as interoperability examples only. Their inclusion does not imply endorsement, recommendation, partnership, or ongoing support by DeepSeek.
 
@@ -19,6 +19,7 @@ The stdio bridge deliberately removes ambient variables whose names usually iden
 | [Memorix](https://github.com/AVIDS2/memorix) | `memorix@1.3.0` (`500792cad3144142293bfbb20acb4841c9f7fcfa`) | stdio | Node 22.18+ and `npm install --global memorix@1.3.0` |
 | [MCP Reference Memory](https://github.com/modelcontextprotocol/servers/tree/main/src/memory) | `@modelcontextprotocol/server-memory@2026.7.4` (`6dd0a683e198783e30feabf7abaf42f925bd18b1`) | stdio | `npm install --global @modelcontextprotocol/server-memory@2026.7.4` |
 | [Engram](https://github.com/Gentleman-Programming/engram) | `v1.20.0` (`ba9e46ced152c37a7cb9e576153c41995873e2fc`) | stdio | Go 1.25.10+ and `go install github.com/Gentleman-Programming/engram/cmd/engram@v1.20.0`, or the matching release binary |
+| [Honcho](https://honcho.dev/docs/v3/documentation/introduction/overview) | `honcho-mcp@3.0.0` (hosted at `mcp.honcho.dev`) | streamable-http | `HONCHO_API_KEY` from [app.honcho.dev](https://app.honcho.dev) |
 
 ## Enable one
 
@@ -28,7 +29,7 @@ Pass one overlay to DSH:
 dsh web --patch "$PWD/apps/cli/config/examples/mcp-memory/memorix.cordis.yml"
 ```
 
-Replace the filename with `mcp-reference-memory.cordis.yml` or `engram.cordis.yml`. The path may point to a copied file anywhere on disk. No memory server is present in the shipped composition, so omitting `--patch` keeps all three disabled.
+Replace the filename with `mcp-reference-memory.cordis.yml`, `engram.cordis.yml`, or `honcho.cordis.yml`. The path may point to a copied file anywhere on disk. No memory server is present in the shipped composition, so omitting `--patch` keeps all four disabled.
 
 To keep the selection across runs, merge the chosen file's single `insert` patch into a user patch layer — `$DSH_HOME/profiles/<name>/cordis.patch.yml` for one profile, or `$DSH_HOME/cordis.patch.yml` for every profile on the machine. Do not copy over an existing file: it may already contain unrelated user patches.
 
@@ -62,6 +63,17 @@ dsh web --patch "$PWD/apps/cli/config/examples/mcp-memory/engram.cordis.yml"
 ```
 
 Engram owns storage and project selection: it uses `~/.engram` by default, detects the Git project from the DSH working directory, and accepts `ENGRAM_DATA_DIR` or `ENGRAM_PROJECT` as ambient overrides.
+
+### Honcho
+
+```sh
+export HONCHO_API_KEY=...   # from https://app.honcho.dev
+dsh web --patch "$PWD/examples/mcp-memory/honcho.cordis.yml"
+```
+
+Honcho is a hosted memory service: DSH connects to `https://mcp.honcho.dev` over Streamable HTTP, and Honcho owns the workspace, peers, sessions, messages, and the reasoning that turns them into representations. Nothing installs locally. Set `HONCHO_WORKSPACE_ID` to choose the shared workspace (default `dsh`) whose peers and sessions Honcho reasons over; every tool call scopes to it automatically.
+
+Honcho's reasoning is asynchronous, so reads (`get_peer_context`, `get_session_context`, `search`, `query_conclusions`) are near-instant while `chat` runs live reasoning and takes a few seconds. Its writes are the messages you record per turn, and its memory is shared by every agent that uses the same workspace, which is what makes it a shared memory system rather than a per-session store.
 
 ## Optional shared model instruction
 

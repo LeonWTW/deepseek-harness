@@ -1,0 +1,15 @@
+# Opt-in reference for the hosted Honcho MCP server 3.0.0 (https://mcp.honcho.dev).
+# No local install: DSH connects over Streamable HTTP, and Honcho owns the
+# workspace, peers, sessions, and reasoning. Set HONCHO_API_KEY (get one at
+# https://app.honcho.dev) before starting DSH. HONCHO_WORKSPACE_ID picks the
+# shared workspace (default "dsh") whose peers and sessions Honcho reasons over.
+- insert:
+    - id: memory-honcho
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: honcho
+        transport: streamable-http
+        url: https://mcp.honcho.dev
+        headers:
+          Authorization: !!js '`Bearer ${process.env.HONCHO_API_KEY}`'
+          X-Honcho-Workspace-ID: !!js '(process.env.HONCHO_WORKSPACE_ID?.trim() || "dsh")'

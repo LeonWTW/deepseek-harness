@@ -56,6 +56,13 @@ const examples: ExampleContract[] = [
     transport: 'stdio',
     pin: '1.20.0',
   },
+  {
+    file: 'honcho.cordis.yml',
+    id: 'memory-honcho',
+    serverName: 'honcho',
+    transport: 'streamable-http',
+    pin: '3.0.0',
+  },
 ]
 
 const liveContexts = new Set<Context>()
